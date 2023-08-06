@@ -1,31 +1,25 @@
-/*
-**
-**      GSC-18128-1, "Core Flight Executive Version 6.7"
-**
-**      Copyright (c) 2006-2019 United States Government as represented by
-**      the Administrator of the National Aeronautics and Space Administration.
-**      All Rights Reserved.
-**
-**      Licensed under the Apache License, Version 2.0 (the "License");
-**      you may not use this file except in compliance with the License.
-**      You may obtain a copy of the License at
-**
-**        http://www.apache.org/licenses/LICENSE-2.0
-**
-**      Unless required by applicable law or agreed to in writing, software
-**      distributed under the License is distributed on an "AS IS" BASIS,
-**      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-**      See the License for the specific language governing permissions and
-**      limitations under the License.
-**
-**
-**  Purpose:
-**    This file implements the ELF file to Standard cFE Table file format tool
-**
-**  Notes:
-**
-**
-*/
+/************************************************************************
+ * NASA Docket No. GSC-18,719-1, and identified as “core Flight System: Bootes”
+ *
+ * Copyright (c) 2020 United States Government as represented by the
+ * Administrator of the National Aeronautics and Space Administration.
+ * All Rights Reserved.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may
+ * not use this file except in compliance with the License. You may obtain
+ * a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ ************************************************************************/
+
+/**
+ * \file
+ *    This file implements the ELF file to Standard cFE Table file format tool
+ */
 
 /*
 ** Required header files.
@@ -90,8 +84,8 @@ void PrintSymbol32(union Elf_Sym *Symbol);
 void PrintSymbol64(union Elf_Sym *Symbol);
 void PrintSectionHeader32(union Elf_Shdr *SectionHeader);
 void PrintSectionHeader64(union Elf_Shdr *SectionHeader);
-void PrintElfHeader32(union Elf_Ehdr ElfHeader);
-void PrintElfHeader64(union Elf_Ehdr ElfHeader);
+void PrintElfHeader32(union Elf_Ehdr ElfHeaderLcl);
+void PrintElfHeader64(union Elf_Ehdr ElfHeaderLcl);
 
 /**
  *    Global Variables
@@ -356,80 +350,80 @@ ElfStrMap e_machine_Map[] = {
     {0, "* Unknown Machine Type (%d) *"},
 };
 
-// Elf Header helper functions
-uint8_t get_e_ident(const union Elf_Ehdr *ElfHeader, int index)
+/* Elf Header helper functions */
+uint8_t get_e_ident(const union Elf_Ehdr *ElfHeaderLcl, int index)
 {
     if (TargetWordsizeIs32Bit)
     {
-        return ElfHeader->Ehdr32.e_ident[index];
+        return ElfHeaderLcl->Ehdr32.e_ident[index];
     }
     else
     {
-        return ElfHeader->Ehdr64.e_ident[index];
+        return ElfHeaderLcl->Ehdr64.e_ident[index];
     }
 }
 
-uint16_t get_e_type(const union Elf_Ehdr *ElfHeader)
+uint16_t get_e_type(const union Elf_Ehdr *ElfHeaderLcl)
 {
     if (TargetWordsizeIs32Bit)
     {
-        return ElfHeader->Ehdr32.e_type;
+        return ElfHeaderLcl->Ehdr32.e_type;
     }
     else
     {
-        return ElfHeader->Ehdr64.e_type;
+        return ElfHeaderLcl->Ehdr64.e_type;
     }
 }
 
-uint16_t get_e_machine(const union Elf_Ehdr *ElfHeader)
+uint16_t get_e_machine(const union Elf_Ehdr *ElfHeaderLcl)
 {
     if (TargetWordsizeIs32Bit)
     {
-        return ElfHeader->Ehdr32.e_machine;
+        return ElfHeaderLcl->Ehdr32.e_machine;
     }
     else
     {
-        return ElfHeader->Ehdr64.e_machine;
+        return ElfHeaderLcl->Ehdr64.e_machine;
     }
 }
 
-uint32_t get_e_version(const union Elf_Ehdr *ElfHeader)
+uint32_t get_e_version(const union Elf_Ehdr *ElfHeaderLcl)
 {
     if (TargetWordsizeIs32Bit)
     {
-        return ElfHeader->Ehdr32.e_version;
+        return ElfHeaderLcl->Ehdr32.e_version;
     }
     else
     {
-        return ElfHeader->Ehdr64.e_version;
+        return ElfHeaderLcl->Ehdr64.e_version;
     }
 }
 
-uint16_t get_e_shstrndx(const union Elf_Ehdr *ElfHeader)
+uint16_t get_e_shstrndx(const union Elf_Ehdr *ElfHeaderLcl)
 {
     if (TargetWordsizeIs32Bit)
     {
-        return ElfHeader->Ehdr32.e_shstrndx;
+        return ElfHeaderLcl->Ehdr32.e_shstrndx;
     }
     else
     {
-        return ElfHeader->Ehdr64.e_shstrndx;
+        return ElfHeaderLcl->Ehdr64.e_shstrndx;
     }
 }
 
-uint16_t get_e_shnum(const union Elf_Ehdr *ElfHeader)
+uint16_t get_e_shnum(const union Elf_Ehdr *ElfHeaderLcl)
 {
     if (TargetWordsizeIs32Bit)
     {
-        return ElfHeader->Ehdr32.e_shnum;
+        return ElfHeaderLcl->Ehdr32.e_shnum;
     }
     else
     {
-        return ElfHeader->Ehdr64.e_shnum;
+        return ElfHeaderLcl->Ehdr64.e_shnum;
     }
 }
 
-// Elf Section Header helper functions
+/* Elf Section Header helper functions */
 
 uint32_t get_sh_name(const union Elf_Shdr *SectionHeader)
 {
@@ -536,7 +530,7 @@ uint64_t get_sh_entsize(const union Elf_Shdr *SectionHeader)
     }
 }
 
-// Elf_Sym helper functions
+/* Elf_Sym helper functions */
 
 uint32_t get_st_name(const union Elf_Sym *Symbol)
 {
@@ -929,7 +923,7 @@ int32 ProcessCmdLineOptions(int ArgumentCount, char *Arguments[])
     int32     Status              = SUCCESS;
     bool      InputFileSpecified  = false;
     bool      OutputFileSpecified = false;
-    int16     i                   = 1;
+    int       i                   = 1;
     char *    EndPtr;
     uint32    MaxDay;
     struct tm FileEpochTm;
@@ -941,14 +935,14 @@ int32 ProcessCmdLineOptions(int ArgumentCount, char *Arguments[])
     {
         if ((Arguments[i][0] == '-') && (Arguments[i][1] == 't'))
         {
-            // Extract the Table Name Override
+            /* Extract the Table Name Override */
             strncpy(TableName, &Arguments[i][2], sizeof(TableName) - 1);
             TableName[sizeof(TableName) - 1] = 0;
             TableNameOverride                = true;
         }
         else if ((Arguments[i][0] == '-') && (Arguments[i][1] == 'd'))
         {
-            // Extract the Description Override
+            /* Extract the Description Override */
             strncpy(Description, &Arguments[i][2], sizeof(Description) - 1);
             Description[sizeof(Description) - 1] = 0;
             DescriptionOverride                  = true;
@@ -1235,13 +1229,13 @@ int32 ProcessCmdLineOptions(int ArgumentCount, char *Arguments[])
         {
             strncpy(SrcFilename, Arguments[i], PATH_MAX - 1);
             SrcFilename[PATH_MAX - 1] = '\0';
-            InputFileSpecified = true;
+            InputFileSpecified        = true;
         }
         else if (!OutputFileSpecified)
         {
             strncpy(DstFilename, Arguments[i], PATH_MAX - 1);
             DstFilename[PATH_MAX - 1] = '\0';
-            OutputFileSpecified = true;
+            OutputFileSpecified       = true;
         }
         else
         {
@@ -1281,7 +1275,7 @@ int32 ProcessCmdLineOptions(int ArgumentCount, char *Arguments[])
 
 void OutputVersionInfo(void)
 {
-    printf("\n%s\n", ELF2CFETBL_VERSION_STRING);    
+    printf("\n%s\n", ELF2CFETBL_VERSION_STRING);
 }
 
 /**
@@ -1290,7 +1284,7 @@ void OutputVersionInfo(void)
 
 void OutputHelpInfo(void)
 {
-    printf("\nElf Object File to cFE Table Image File Conversion Tool (elf2cfetbl)\n\n");      
+    printf("\nElf Object File to cFE Table Image File Conversion Tool (elf2cfetbl)\n\n");
     printf("elf2cfetbl [-tTblName] [-d\"Description\"] [-h] [-v] [-V] [-s#] [-p#] [-n] \n");
     printf("           [-T] [-eYYYY:MM:DD:hh:mm:ss] [-fYYYY:MM:DD:hh:mm:ss] SrcFilename [DestDirectory]\n");
     printf("   where:\n");
@@ -1305,7 +1299,7 @@ void OutputHelpInfo(void)
     printf("   -Scccc                specifies a Spacecraft ID as a 4 byte string to be put into the table file file "
            "header.\n");
     printf("                         cccc represents the 4 ASCII characters that will be encoded into the 32 bit "
-           "Spacecaft ID field.\n");
+           "Spacecraft ID field.\n");
     printf("                              examples: -SMMS1 or -SQQ#2\n");
     printf("   -p#                   specifies a Processor ID to be put into file header.\n");
     printf("                         # can be specified as decimal, octal (starting with a zero), or hex (starting "
@@ -1404,9 +1398,10 @@ int32 GetDstFilename(void)
 
 int32 OpenSrcFile(void)
 {
-    int RtnCode;
+    int  RtnCode;
+    char TimeBuff[50];
 
-    // Check to see if input file can be found and opened
+    /* Check to see if input file can be found and opened */
     SrcFileDesc = fopen(SrcFilename, "r");
 
     if (SrcFileDesc == NULL)
@@ -1422,10 +1417,11 @@ int32 OpenSrcFile(void)
         SrcFileTimeInScEpoch = SrcFileStats.st_mtime + EpochDelta;
 
         if (Verbose)
-            printf("Original Source File Modification Time: %s\n", ctime(&SrcFileStats.st_mtime));
-        if (Verbose)
+        {
+            printf("Original Source File Modification Time: %s\n", ctime_r(&SrcFileStats.st_mtime, TimeBuff));
             printf("Source File Modification Time in Seconds since S/C Epoch: %ld (0x%08lX)\n", SrcFileTimeInScEpoch,
                    SrcFileTimeInScEpoch);
+        }
     }
     else
     {
@@ -1439,13 +1435,26 @@ int32 OpenSrcFile(void)
 
 int32 OpenDstFile(void)
 {
-    // Check to see if output file can be opened and written
+    struct stat dststat;
+
+    /* Check to see if output file can be opened and written */
     DstFileDesc = fopen(DstFilename, "w");
 
     if (DstFileDesc == NULL)
     {
         printf("'%s' was not opened\n", DstFilename);
         return FAILED;
+    }
+
+    /* Fix file if too permissive (CWE-732) */
+    if (stat(DstFilename, &dststat) == 0)
+    {
+        if (Verbose)
+            printf("%s: Destination file permissions after open = 0x%X\n", DstFilename, dststat.st_mode);
+        chmod(DstFilename, dststat.st_mode & ~(S_IRGRP | S_IWGRP | S_IXGRP | S_IROTH | S_IWOTH | S_IXOTH));
+        stat(DstFilename, &dststat);
+        if (Verbose)
+            printf("%s: Destination file permissions after chmod = 0x%X\n", DstFilename, dststat.st_mode);
     }
 
     return SUCCESS;
@@ -1474,7 +1483,7 @@ int32 GetElfHeader(void)
         return FAILED;
     }
 
-    // Begin by reading e_ident characters
+    /* Begin by reading e_ident characters */
     NumHdrsRead = fread(&ElfHeader, EI_NIDENT, 1, SrcFileDesc);
 
     if (NumHdrsRead != 1)
@@ -1599,7 +1608,7 @@ int32 GetElfHeader(void)
     if (Verbose)
         printf("   e_ident[EI_VERSION] = %d\n", get_e_ident(&ElfHeader, EI_VERSION));
 
-    // Now that e_ident is processed (with word size), read rest of the header
+    /* Now that e_ident is processed (with word size), read rest of the header */
     if (TargetWordsizeIs32Bit)
     {
         NumHdrsRead = fread(&(ElfHeader.Ehdr32.e_type), sizeof(Elf32_Ehdr) - EI_NIDENT, 1, SrcFileDesc);
@@ -1611,7 +1620,7 @@ int32 GetElfHeader(void)
 
     if (NumHdrsRead != 1)
     {
-        printf("Experienced error attempting to read remaining sELF Header from file '%s'\n", SrcFilename);
+        printf("Experienced error attempting to read remaining ELF Header from file '%s'\n", SrcFilename);
         return FAILED;
     }
 
@@ -1759,7 +1768,14 @@ int32 GetSectionHeader(int32 SectionIndex, union Elf_Shdr *SectionHeader)
                     SymbolTableDataOffset = SectionHeader->Shdr64.sh_offset + sizeof(Elf64_Sym);
                 }
                 SymbolTableEntrySize = get_sh_entsize(SectionHeader);
-                NumSymbols           = (get_sh_size(SectionHeader) / get_sh_entsize(SectionHeader)) - 1;
+                if (SymbolTableEntrySize == 0)
+                {
+                    NumSymbols = 0;
+                }
+                else
+                {
+                    NumSymbols = (get_sh_size(SectionHeader) / SymbolTableEntrySize) - 1;
+                }
                 sprintf(VerboseStr, "SHT_SYMTAB (2) - # Symbols = %lu", (long unsigned int)NumSymbols);
                 break;
 
@@ -1772,8 +1788,8 @@ int32 GetSectionHeader(int32 SectionIndex, union Elf_Shdr *SectionHeader)
                  * Not all compilers generate a separate strtab for section header names; some put everything
                  * into one string table.
                  */
-                if (strcmp(SectionNamePtrs[SectionIndex],".strtab") == 0 ||
-                        (StringTableDataOffset == 0 && SectionIndex != get_e_shstrndx(&ElfHeader)))
+                if (strcmp(SectionNamePtrs[SectionIndex], ".strtab") == 0 ||
+                    (StringTableDataOffset == 0 && SectionIndex != get_e_shstrndx(&ElfHeader)))
                 {
                     StringTableDataOffset = get_sh_offset(SectionHeader);
                 }
@@ -1867,6 +1883,9 @@ int32 GetSymbol(int32 SymbolIndex, union Elf_Sym *Symbol)
     int32_t  SeekOffset        = (int32_t)calculated_offset;
     char     VerboseStr[60];
     int32    i = 0;
+
+    memset(VerboseStr, 0, sizeof(VerboseStr));
+
     if (SeekOffset != calculated_offset)
     {
         printf("Error: SeekOffset may not be %lu\n", (long unsigned int)calculated_offset);
@@ -2007,58 +2026,58 @@ void PrintSectionHeader64(union Elf_Shdr *SectionHeader)
         printf("   sh_entsize    = 0x%08lx\n", (long unsigned int)SectionHeader->Shdr64.sh_entsize);
 }
 
-void PrintElfHeader32(union Elf_Ehdr ElfHeader)
+void PrintElfHeader32(union Elf_Ehdr ElfHeaderLcl)
 {
     if (Verbose)
-        printf("   e_version = %d\n", get_e_version(&ElfHeader));
+        printf("   e_version = %d\n", get_e_version(&ElfHeaderLcl));
     if (Verbose)
-        printf("   e_entry = 0x%x\n", ElfHeader.Ehdr32.e_entry);
+        printf("   e_entry = 0x%x\n", ElfHeaderLcl.Ehdr32.e_entry);
     if (Verbose)
-        printf("   e_phoff = 0x%08x (%u)\n", ElfHeader.Ehdr32.e_phoff, ElfHeader.Ehdr32.e_phoff);
+        printf("   e_phoff = 0x%08x (%u)\n", ElfHeaderLcl.Ehdr32.e_phoff, ElfHeaderLcl.Ehdr32.e_phoff);
     if (Verbose)
-        printf("   e_shoff = 0x%08x (%u)\n", ElfHeader.Ehdr32.e_shoff, ElfHeader.Ehdr32.e_shoff);
+        printf("   e_shoff = 0x%08x (%u)\n", ElfHeaderLcl.Ehdr32.e_shoff, ElfHeaderLcl.Ehdr32.e_shoff);
     if (Verbose)
-        printf("   e_flags = 0x%08x\n", ElfHeader.Ehdr32.e_flags);
+        printf("   e_flags = 0x%08x\n", ElfHeaderLcl.Ehdr32.e_flags);
     if (Verbose)
-        printf("   e_ehsize = %d\n", ElfHeader.Ehdr32.e_ehsize);
+        printf("   e_ehsize = %d\n", ElfHeaderLcl.Ehdr32.e_ehsize);
     if (Verbose)
-        printf("   e_phentsize = %d\n", ElfHeader.Ehdr32.e_phentsize);
+        printf("   e_phentsize = %d\n", ElfHeaderLcl.Ehdr32.e_phentsize);
     if (Verbose)
-        printf("   e_phnum = %d\n", ElfHeader.Ehdr32.e_phnum);
+        printf("   e_phnum = %d\n", ElfHeaderLcl.Ehdr32.e_phnum);
     if (Verbose)
-        printf("   e_shentsize = %d\n", ElfHeader.Ehdr32.e_shentsize);
+        printf("   e_shentsize = %d\n", ElfHeaderLcl.Ehdr32.e_shentsize);
     if (Verbose)
-        printf("   e_shnum = %d\n", get_e_shnum(&ElfHeader));
+        printf("   e_shnum = %d\n", get_e_shnum(&ElfHeaderLcl));
     if (Verbose)
-        printf("   e_shstrndx = %d\n", get_e_shstrndx(&ElfHeader));
+        printf("   e_shstrndx = %d\n", get_e_shstrndx(&ElfHeaderLcl));
 }
 
-void PrintElfHeader64(union Elf_Ehdr ElfHeader)
+void PrintElfHeader64(union Elf_Ehdr ElfHeaderLcl)
 {
     if (Verbose)
-        printf("   e_version = %d\n", get_e_version(&ElfHeader));
+        printf("   e_version = %d\n", get_e_version(&ElfHeaderLcl));
     if (Verbose)
-        printf("   e_entry = 0x%lx\n", (long unsigned int)ElfHeader.Ehdr64.e_entry);
+        printf("   e_entry = 0x%lx\n", (long unsigned int)ElfHeaderLcl.Ehdr64.e_entry);
     if (Verbose)
-        printf("   e_phoff = 0x%08lx (%lu)\n", (long unsigned int)ElfHeader.Ehdr64.e_phoff,
-               (long unsigned int)ElfHeader.Ehdr64.e_phoff);
+        printf("   e_phoff = 0x%08lx (%lu)\n", (long unsigned int)ElfHeaderLcl.Ehdr64.e_phoff,
+               (long unsigned int)ElfHeaderLcl.Ehdr64.e_phoff);
     if (Verbose)
-        printf("   e_shoff = 0x%08lx (%lu)\n", (long unsigned int)ElfHeader.Ehdr64.e_shoff,
-               (long unsigned int)ElfHeader.Ehdr64.e_shoff);
+        printf("   e_shoff = 0x%08lx (%lu)\n", (long unsigned int)ElfHeaderLcl.Ehdr64.e_shoff,
+               (long unsigned int)ElfHeaderLcl.Ehdr64.e_shoff);
     if (Verbose)
-        printf("   e_flags = 0x%08x\n", ElfHeader.Ehdr64.e_flags);
+        printf("   e_flags = 0x%08x\n", ElfHeaderLcl.Ehdr64.e_flags);
     if (Verbose)
-        printf("   e_ehsize = %d\n", ElfHeader.Ehdr64.e_ehsize);
+        printf("   e_ehsize = %d\n", ElfHeaderLcl.Ehdr64.e_ehsize);
     if (Verbose)
-        printf("   e_phentsize = %d\n", ElfHeader.Ehdr64.e_phentsize);
+        printf("   e_phentsize = %d\n", ElfHeaderLcl.Ehdr64.e_phentsize);
     if (Verbose)
-        printf("   e_phnum = %d\n", ElfHeader.Ehdr64.e_phnum);
+        printf("   e_phnum = %d\n", ElfHeaderLcl.Ehdr64.e_phnum);
     if (Verbose)
-        printf("   e_shentsize = %d\n", ElfHeader.Ehdr64.e_shentsize);
+        printf("   e_shentsize = %d\n", ElfHeaderLcl.Ehdr64.e_shentsize);
     if (Verbose)
-        printf("   e_shnum = %d\n", get_e_shnum(&ElfHeader));
+        printf("   e_shnum = %d\n", get_e_shnum(&ElfHeaderLcl));
     if (Verbose)
-        printf("   e_shstrndx = %d\n", get_e_shstrndx(&ElfHeader));
+        printf("   e_shstrndx = %d\n", get_e_shstrndx(&ElfHeaderLcl));
 }
 
 void SwapElfHeader(void)
@@ -2251,7 +2270,7 @@ int32 GetTblDefInfo(void)
     }
     else
     {
-        // fseek expects a long int, sh_offset and st_value are uint64 for elf64
+        /* fseek expects a long int, sh_offset and st_value are uint64 for elf64 */
         uint64_t calculated_offset = get_sh_offset(SectionHeaderPtrs[get_st_shndx(SymbolPtrs[TblDefSymbolIndex])]) +
                                      get_st_value(SymbolPtrs[TblDefSymbolIndex]);
         SeekOffset = (uint32_t)(calculated_offset);
@@ -2264,8 +2283,8 @@ int32 GetTblDefInfo(void)
         NumDefsRead = fread(&TblFileDef, sizeof(CFE_TBL_FileDef_t), 1, SrcFileDesc);
 
         /* ensuring all are strings are null-terminated */
-        TblFileDef.ObjectName[sizeof(TblFileDef.ObjectName) - 1] = '\0';
-        TblFileDef.TableName[sizeof(TblFileDef.TableName) - 1] = '\0';
+        TblFileDef.ObjectName[sizeof(TblFileDef.ObjectName) - 1]   = '\0';
+        TblFileDef.TableName[sizeof(TblFileDef.TableName) - 1]     = '\0';
         TblFileDef.Description[sizeof(TblFileDef.Description) - 1] = '\0';
         TblFileDef.TgtFilename[sizeof(TblFileDef.TgtFilename) - 1] = '\0';
 
